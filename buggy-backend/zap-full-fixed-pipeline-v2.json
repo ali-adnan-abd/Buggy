@@ -1,0 +1,518 @@
+{
+  "name": "zap-full-fixed-pipeline-v2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zap-scan",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        64,
+        64
+      ],
+      "webhookId": "zap-full-scan",
+      "id": "10399c0f-7154-4632-8d96-f0d4be095d05"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "target",
+              "value": "={{$json[\"body\"][\"url\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Target",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        336,
+        64
+      ],
+      "id": "d09b0e5f-e057-4ac3-8c5a-33aa4df02651"
+    },
+    {
+      "parameters": {
+        "url": "http://172.31.34.78:8080/JSON/spider/action/scan/",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "url",
+              "value": "={{$node[\"Set Target\"].json[\"target\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Spider Start",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        608,
+        64
+      ],
+      "id": "d963863d-13f1-49bd-8cc4-6272e13f4643"
+    },
+    {
+      "parameters": {
+        "values": {
+          "number": [
+            {
+              "name": "spiderScanId",
+              "value": "={{$json[\"scan\"]}}"
+            },
+            {
+              "name": "spiderProgress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Store Spider ScanId",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        864,
+        64
+      ],
+      "id": "2fccd0c3-0fe3-45b2-ba80-31ac481c6ad9"
+    },
+    {
+      "parameters": {
+        "url": "http://172.31.34.78:8080/JSON/spider/view/status/",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "scanId",
+              "value": "={{$node[\"Store Spider ScanId\"].json[\"spiderScanId\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Spider Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        64
+      ],
+      "id": "6449497f-95fa-453a-af25-3574fd142b21"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{parseInt($json[\"status\"] || 0)}}",
+              "operation": "equal",
+              "value2": 100
+            }
+          ]
+        }
+      },
+      "name": "Spider Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        64
+      ],
+      "id": "f15ed0d4-a405-4ece-a42d-aa99832db303"
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "name": "Wait Spider",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        560
+      ],
+      "id": "d2e880fd-bf4c-4925-9101-5d7b48be3dff",
+      "webhookId": "bb5aee4c-1908-4f68-955a-cac7c08193fe"
+    },
+    {
+      "parameters": {
+        "url": "http://172.31.34.78:8080/JSON/ascan/action/scan/",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "url",
+              "value": "={{$node[\"Set Target\"].json[\"target\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Active Scan Start",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        48
+      ],
+      "id": "00250ef2-890b-48cf-b532-2c149ec97f27"
+    },
+    {
+      "parameters": {
+        "values": {
+          "number": [
+            {
+              "name": "activeScanId",
+              "value": "={{$json[\"scan\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Store Active ScanId",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        48
+      ],
+      "id": "f5c83e0e-e3c1-4357-8b36-ff9f4da086f1"
+    },
+    {
+      "parameters": {
+        "url": "http://172.31.34.78:8080/JSON/ascan/view/status/",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "scanId",
+              "value": "={{$node[\"Store Active ScanId\"].json[\"activeScanId\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Active Scan Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        48
+      ],
+      "id": "b30a48a6-bdb6-4241-8a4c-992e2fe92b4e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{parseInt($json[\"status\"] || 0)}}",
+              "operation": "equal",
+              "value2": 100
+            }
+          ]
+        }
+      },
+      "name": "Active Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2768,
+        48
+      ],
+      "id": "149d3de1-0847-45e8-b587-3edc15916cb8"
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "name": "Wait Active",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        2608,
+        400
+      ],
+      "id": "80eba756-91f8-4386-97f2-3984b999b7ea",
+      "webhookId": "56d98188-e9bb-4bf3-ab63-db55b023b6a9"
+    },
+    {
+      "parameters": {
+        "url": "http://172.31.34.78:8080/JSON/core/view/alerts/",
+        "options": {},
+        "queryParametersUi": {
+          "parameter": [
+            {
+              "name": "baseurl",
+              "value": "={{$node[\"Set Target\"].json[\"target\"]}}"
+            }
+          ]
+        }
+      },
+      "name": "Get Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        3056,
+        32
+      ],
+      "id": "3ac6b2f4-d49e-4a54-8e77-e1cfdbfad469"
+    },
+    {
+      "parameters": {
+        "jsCode": "let alerts = [];\n\n// Extract alerts based on ZAP API output format\nif (items[0].json && items[0].json.alerts) {\n  alerts = items[0].json.alerts;\n} else if (Array.isArray(items[0].json)) {\n  alerts = items[0].json;\n} else {\n  alerts = items.map(i => i.json);\n}\n\n// Group alerts by name\nconst groupedAlerts = {};\n\nfor (const alert of alerts) {\n  const name = alert.name || alert.alert;\n  if (!name) continue;\n\n  if (!groupedAlerts[name]) {\n    groupedAlerts[name] = {\n      name: name,\n      risk: alert.risk,\n      confidence: alert.confidence,\n      description: alert.description,\n      solution: alert.solution,\n      affected_urls: []\n    };\n  }\n  \n  if (alert.url && !groupedAlerts[name].affected_urls.includes(alert.url)) {\n    groupedAlerts[name].affected_urls.push(alert.url);\n  }\n}\n\n// Format into a clean text for AI\nlet aiPromptContext = \"ZAP Security Scan Report Summary:\\n\\n\";\n\nfor (const key in groupedAlerts) {\n  const v = groupedAlerts[key];\n  aiPromptContext += `### Alert: ${v.name}\\n`;\n  aiPromptContext += `- Risk Level: ${v.risk}\\n`;\n  aiPromptContext += `- Description: ${v.description}\\n`;\n  aiPromptContext += `- Recommended Solution: ${v.solution}\\n`;\n  \n  // Limit URLs to 5 to save tokens\n  aiPromptContext += `- Affected URLs (${v.affected_urls.length} URLs found):\\n  * ${v.affected_urls.slice(0, 5).join('\\n  * ')}`;\n  if (v.affected_urls.length > 5) {\n     aiPromptContext += `\\n  * ... and ${v.affected_urls.length - 5} more URLs`;\n  }\n  aiPromptContext += `\\n\\n`;\n}\n\nreturn [{\n  json: {\n    formatted_report_for_ai: aiPromptContext,\n    raw_grouped_data: Object.values(groupedAlerts)\n  }\n}];"
+      },
+      "name": "Format Report For AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        32
+      ],
+      "id": "d6489cf8-f0e7-4da7-b8b7-e4b1d94a33b0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert cybersecurity consultant and a senior web developer. Your task is to read the following technical ZAP security scan report and rewrite it into a highly actionable, detailed, yet clear HTML report for both project managers and the development team.\n\nCRITICAL OUTPUT REQUIREMENT: \nYour output MUST be ONLY raw, valid, beautifully styled HTML. Do not wrap the output in markdown blocks (e.g., do not use ```html). Do not include any conversational text outside the HTML structure. I will inject your output directly into my frontend application.\n\nFormatting & Styling Guidelines:\n1. Design: Use a modern, clean, and premium design. Include an internal <style> block with beautiful CSS (use a modern font family like 'Inter', sans-serif, soft box-shadows, rounded corners, and clean spacing).\n2. Layout: Use a card-based layout for each security finding.\n3. Color Coding: Use visual badges or color-coded borders for different risk levels (e.g., Orange/Amber for 'Medium Risk', Blue for 'Low Risk', Gray/Light Blue for 'Informational').\n4. Code Blocks: If you provide code snippets for the solution, style them nicely with a dark background.\n\nContent Guidelines for Each Finding:\n1. Vulnerability Name & Affected Paths: Clearly state the name of the vulnerability. You MUST explicitly list the exact Domains and Paths (URLs) affected by this issue as provided in the input. Do not omit them.\n2. Detailed Impact: Provide a thorough explanation of the impact. Explain both the technical vulnerability (what exactly can an attacker do?) and the real-world business impact (how does this affect users or the application's integrity?).\n3. Precise Solution Recommendation: Provide a highly specific, developer-focused solution. Suggest exactly what needs to be changed (e.g., adding specific headers in `next.config.js`, adjusting server configs like Nginx/Apache, or modifying specific code logic) and provide a brief code/configuration snippet to solve the issue.\n\nHere is the technical security report to analyze and transform:\n\n{{ $json.formatted_report_for_ai }}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3584,
+        32
+      ],
+      "id": "22c8329d-2a65-43f3-be01-b556e87a9c06",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "DeepSeek-V3-0324",
+          "mode": "list",
+          "cachedResultName": "DeepSeek-V3-0324"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3488,
+        208
+      ],
+      "id": "141c6437-1b10-44b6-aad9-40327ab96d6b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "PyiOQeMCM8dU4Qy9",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Set Target",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target": {
+      "main": [
+        [
+          {
+            "node": "Spider Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spider Start": {
+      "main": [
+        [
+          {
+            "node": "Store Spider ScanId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Spider ScanId": {
+      "main": [
+        [
+          {
+            "node": "Spider Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spider Status": {
+      "main": [
+        [
+          {
+            "node": "Spider Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spider Done?": {
+      "main": [
+        [
+          {
+            "node": "Active Scan Start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Spider",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Spider": {
+      "main": [
+        [
+          {
+            "node": "Spider Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Scan Start": {
+      "main": [
+        [
+          {
+            "node": "Store Active ScanId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Active ScanId": {
+      "main": [
+        [
+          {
+            "node": "Active Scan Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Scan Status": {
+      "main": [
+        [
+          {
+            "node": "Active Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Done?": {
+      "main": [
+        [
+          {
+            "node": "Get Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Active",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Active": {
+      "main": [
+        [
+          {
+            "node": "Active Scan Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Alerts": {
+      "main": [
+        [
+          {
+            "node": "Format Report For AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Report For AI": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "97ae9130-bc1e-4d8f-9270-71413a41dfa9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c9195847af44fb99cabb5893927d65ec84384281618c6a7f5290a9adb29a2a98"
+  },
+  "id": "kZu37rHfyphMakN0",
+  "tags": []
+}

@@ -1,0 +1,92 @@
+<div dir="rtl">
+
+# Buggy Backend - ملخص ما تم تنفيذه
+
+## ✅ النتيجة
+السيرفر يعمل بنجاح على بورت `5000` ومتصل بقاعدة بيانات MongoDB Atlas.
+
+## هيكلة الملفات النهائية
+
+</div>
+
+```
+buggy-backend/
+├── .env                          # Environment variables
+├── package.json                  # Dependencies & scripts
+├── server.js                     # Entry point (Express + Socket.io)
+├── config/
+│   └── db.js                     # MongoDB connection
+├── models/
+│   ├── User.js                   # User schema (auto-hash password)
+│   └── Report.js                 # Report schema (url, status, html)
+├── controllers/
+│   ├── authController.js         # Register & Login logic
+│   └── scanController.js         # Scan, Reports & n8n webhook
+├── middlewares/
+│   └── authMiddleware.js         # JWT token verification
+└── routes/
+    ├── authRoutes.js             # /api/auth/*
+    └── scanRoutes.js             # /api/scan, /api/reports, /api/webhook
+```
+
+<div dir="rtl">
+
+## واجهات الـ API المتاحة
+
+| Method | Endpoint | Auth | الوصف |
+|--------|----------|------|-------|
+| `POST` | `/api/auth/register` | ❌ | إنشاء حساب جديد |
+| `POST` | `/api/auth/login` | ❌ | تسجيل الدخول والحصول على Token |
+| `POST` | `/api/scan` | ✅ | بدء فحص جديد (يرسل URL لـ n8n) |
+| `GET` | `/api/reports` | ✅ | جلب كل تقارير المستخدم |
+| `GET` | `/api/reports/:id` | ✅ | جلب تقرير محدد بالتفصيل (مع HTML) |
+| `POST` | `/api/webhook/n8n-result` | ❌ | يستقبل نتيجة الفحص من n8n |
+
+## كيف يعمل Socket.io
+
+1. بعد تسجيل الدخول، الـ Frontend يتصل بـ Socket.io ويبعت event اسمه `join` مع الـ `userId`.
+2. لما n8n يخلص الفحص ويبعت النتيجة للـ webhook، السيرفر يعمل `emit("report-updated")` للـ room الخاص بالمستخدم.
+3. الـ Frontend يسمع على `report-updated` ويحدث الواجهة فوراً بدون reload.
+
+## كيف تختبر الـ API
+
+### 1. تسجيل مستخدم جديد:
+</div>
+
+```bash
+curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","email":"test@test.com","password":"123456"}'
+```
+
+<div dir="rtl">
+
+### 2. تسجيل الدخول:
+</div>
+
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"123456"}'
+```
+
+<div dir="rtl">
+
+### 3. بدء فحص (استخدم الـ Token من الخطوة السابقة):
+</div>
+
+```bash
+curl -X POST http://localhost:5000/api/scan \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -d '{"url":"https://example.com"}'
+```
+
+<div dir="rtl">
+
+## الخطوات القادمة المقترحة
+- ربط الـ Frontend (React) بالـ Backend APIs.
+- تحديث الـ `N8N_WEBHOOK_URL` في ملف `.env` بالرابط الفعلي لـ n8n.
+- إعداد n8n ليرسل النتيجة لـ `POST /api/webhook/n8n-result` مع `reportId` و `reportHtml`.
+
+</div>

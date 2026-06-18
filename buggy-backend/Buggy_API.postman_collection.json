@@ -1,0 +1,566 @@
+{
+	"info": {
+		"_postman_id": "buggy-backend-api",
+		"name": "🐛 Buggy Backend API",
+		"description": "Complete API collection for Buggy Security Scanner Backend.\n\n## How to use:\n1. Run **Register** to create a user\n2. Run **Login** to get a JWT token (auto-saved to collection variable)\n3. Now you can use **Start Scan**, **Get Reports**, etc.\n\nThe token is automatically extracted and saved after Login.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "reportId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"description": "Register and Login endpoints",
+			"item": [
+				{
+					"name": "1️⃣ Register New User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('token', res.token);",
+									"    pm.collectionVariables.set('userId', res._id);",
+									"    pm.test('✅ User registered successfully', () => {",
+									"        pm.expect(res).to.have.property('token');",
+									"        pm.expect(res).to.have.property('_id');",
+									"        pm.expect(res).to.have.property('username');",
+									"        pm.expect(res).to.have.property('email');",
+									"    });",
+									"    console.log('🔑 Token saved:', res.token.substring(0, 20) + '...');",
+									"} else {",
+									"    pm.test('❌ Registration failed: ' + pm.response.json().message, () => {",
+									"        pm.expect.fail(pm.response.json().message);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"test@buggy.com\",\n    \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Create a new user account. The JWT token will be automatically saved for use in other requests."
+					},
+					"response": []
+				},
+				{
+					"name": "2️⃣ Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('token', res.token);",
+									"    pm.collectionVariables.set('userId', res._id);",
+									"    pm.test('✅ Login successful', () => {",
+									"        pm.expect(res).to.have.property('token');",
+									"        pm.expect(res).to.have.property('_id');",
+									"    });",
+									"    console.log('🔑 Token saved:', res.token.substring(0, 20) + '...');",
+									"    console.log('👤 User ID:', res._id);",
+									"} else {",
+									"    pm.test('❌ Login failed: ' + pm.response.json().message, () => {",
+									"        pm.expect.fail(pm.response.json().message);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"test@buggy.com\",\n    \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login with email and password. The JWT token will be automatically saved for use in other requests."
+					},
+					"response": []
+				},
+				{
+					"name": "🚫 Login - Wrong Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Should reject wrong password', () => {",
+									"    pm.expect(pm.response.code).to.equal(401);",
+									"    pm.expect(pm.response.json().message).to.equal('Invalid email or password');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"test@buggy.com\",\n    \"password\": \"wrongpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Test login with wrong password - should return 401."
+					},
+					"response": []
+				},
+				{
+					"name": "🚫 Register - Duplicate Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Should reject duplicate email', () => {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"anotheruser\",\n    \"email\": \"test@buggy.com\",\n    \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Test registering with an already used email - should return 400."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔍 Scanning",
+			"description": "Start scans and manage scan requests",
+			"item": [
+				{
+					"name": "3️⃣ Start New Scan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('reportId', res.report._id);",
+									"    pm.test('✅ Scan started successfully', () => {",
+									"        pm.expect(res.report.status).to.equal('pending');",
+									"        pm.expect(res.report).to.have.property('_id');",
+									"        pm.expect(res.report).to.have.property('url');",
+									"    });",
+									"    console.log('📋 Report ID saved:', res.report._id);",
+									"} else {",
+									"    pm.test('❌ Scan failed: ' + pm.response.json().message, () => {",
+									"        pm.expect.fail(pm.response.json().message);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"url\": \"https://example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/scan",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "scan"]
+						},
+						"description": "Start a new vulnerability scan. Sends the URL to n8n for ZAP scanning. The report ID is automatically saved."
+					},
+					"response": []
+				},
+				{
+					"name": "🚫 Scan Without Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Should reject unauthorized request', () => {",
+									"    pm.expect(pm.response.code).to.equal(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"url\": \"https://example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/scan",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "scan"]
+						},
+						"description": "Test scan without auth token - should return 401."
+					},
+					"response": []
+				},
+				{
+					"name": "🚫 Scan Without URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Should reject empty URL', () => {",
+									"    pm.expect(pm.response.code).to.equal(400);",
+									"    pm.expect(pm.response.json().message).to.equal('URL is required');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/scan",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "scan"]
+						},
+						"description": "Test scan without providing a URL - should return 400."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "📄 Reports",
+			"description": "View and manage scan reports",
+			"item": [
+				{
+					"name": "4️⃣ Get All My Reports",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Reports fetched successfully', () => {",
+									"    pm.expect(pm.response.code).to.equal(200);",
+									"    const res = pm.response.json();",
+									"    pm.expect(res).to.be.an('array');",
+									"    console.log('📊 Total reports:', res.length);",
+									"    if (res.length > 0) {",
+									"        console.log('📋 Latest report:', JSON.stringify(res[0], null, 2));",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reports",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reports"]
+						},
+						"description": "Get all scan reports for the logged-in user. Returns list without full HTML content."
+					},
+					"response": []
+				},
+				{
+					"name": "5️⃣ Get Single Report (Full HTML)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.test('✅ Report fetched successfully', () => {",
+									"        const res = pm.response.json();",
+									"        pm.expect(res).to.have.property('_id');",
+									"        pm.expect(res).to.have.property('url');",
+									"        pm.expect(res).to.have.property('status');",
+									"        pm.expect(res).to.have.property('reportHtml');",
+									"        console.log('📋 Report status:', res.status);",
+									"        console.log('🔗 URL:', res.url);",
+									"    });",
+									"} else {",
+									"    pm.test('❌ Report not found', () => {",
+									"        pm.expect.fail(pm.response.json().message);",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reports/{{reportId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "reports", "{{reportId}}"]
+						},
+						"description": "Get a specific report by ID with the full HTML content. Uses the reportId saved from the Start Scan request."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "⚙️ n8n Webhook",
+			"description": "Simulate n8n sending back scan results",
+			"item": [
+				{
+					"name": "6️⃣ Simulate n8n Result (Complete)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Report updated successfully', () => {",
+									"    pm.expect(pm.response.code).to.equal(200);",
+									"    pm.expect(pm.response.json().message).to.equal('Report updated successfully');",
+									"    console.log('✅ Report marked as completed!');",
+									"    console.log('Now run \"Get Single Report\" to see the HTML content.');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reportId\": \"{{reportId}}\",\n    \"status\": \"completed\",\n    \"reportHtml\": \"<html><head><title>Buggy Scan Report</title></head><body><h1>🔍 Security Scan Report</h1><h2>Target: https://example.com</h2><div class='summary'><h3>Summary</h3><p>✅ No critical vulnerabilities found</p><p>⚠️ 2 medium-risk issues detected</p><p>ℹ️ 5 informational findings</p></div><div class='findings'><h3>Findings</h3><table border='1'><tr><th>Risk</th><th>Description</th></tr><tr><td>Medium</td><td>Missing Content-Security-Policy header</td></tr><tr><td>Medium</td><td>X-Frame-Options header not set</td></tr><tr><td>Info</td><td>Server version disclosed in headers</td></tr></table></div></body></html>\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/webhook/n8n-result",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "webhook", "n8n-result"]
+						},
+						"description": "Simulate n8n sending a completed scan result. This updates the report status to 'completed' and saves the HTML report.\n\nAfter running this, check 'Get Single Report' to see the saved HTML."
+					},
+					"response": []
+				},
+				{
+					"name": "Simulate n8n Result (Failed)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Report updated to failed', () => {",
+									"    pm.expect(pm.response.code).to.equal(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reportId\": \"{{reportId}}\",\n    \"status\": \"failed\",\n    \"reportHtml\": \"<html><body><h1>❌ Scan Failed</h1><p>The target URL was unreachable or the scan timed out.</p></body></html>\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/webhook/n8n-result",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "webhook", "n8n-result"]
+						},
+						"description": "Simulate n8n reporting a failed scan."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "❤️ Health Check",
+			"item": [
+				{
+					"name": "Server Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Server is running', () => {",
+									"    pm.expect(pm.response.code).to.equal(200);",
+									"    pm.expect(pm.response.json().message).to.include('Buggy');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": ["{{baseUrl}}"],
+							"path": [""]
+						},
+						"description": "Quick health check to verify the server is running."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

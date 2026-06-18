@@ -1,0 +1,158 @@
+.home1{
+    display: flex;
+    color:white;
+    padding-left: 40px;
+    font-family: inter;
+}
+.header{
+    padding-top: 160px;
+     width: 590px;
+     height: 154px;
+     font-weight: bold;
+     font-size: 60px;
+}
+.part1{     
+    font-weight: 400;
+    font-size: 46px;
+    padding: 0;
+    margin-top: 10px;
+}
+
+.part2{
+    margin-top: 20px;
+    width: 750px;
+    font-weight:300;
+    font-size: 20px;
+    line-height: 40px;
+}
+
+strong{
+ font-weight: bold;
+  letter-spacing: 0;
+  color: #660273;
+}
+.photo{
+    margin-left: auto;
+    width: 400px;
+    height: 400px;
+    margin-top:200px;
+    margin-right: 40px;
+    border: 2px solid #660273;
+    border-radius: 60px;
+    filter: brightness(0.4);
+}
+.btns{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.learn,.scan-btn{
+    width: 270px;
+    height: 49px;
+     border-radius: 9px;
+    font-size: 24px;
+    font-weight: 400;
+    padding: 10px;
+}
+.learn{
+    border: 3px solid #FFFDFF;
+    color: #A305A6;
+    line-height: 100%;
+    background-color: transparent;
+}
+.scan-btn {
+     cursor: pointer;
+    padding: 0 20px;
+  background: linear-gradient(90deg, #29022E 0%, #C004D9 100%);
+    color: white;
+   border: none;
+    display: flex;
+    align-items: center;
+    justify-content:center;
+    gap: 19px; 
+    text-decoration: none;
+}
+
+.scan-btn svg {
+    width: 45px;
+    height: 45px;
+    stroke: white;     
+    fill: none;  
+    color: #A305A6;
+} 
+
+.home2{
+    color:white;
+     padding-left: 40px;
+    font-family: inter;
+    margin-top: 340px;
+}
+.h-line{
+    width: 80%;
+    height: 1px;
+    border: none;
+    background: #660273;
+}
+.head{
+    color:#660273;
+    font-size: 36px;
+    font-weight: 400;
+}
+.no-space{
+    padding: 0;
+    margin: 0;
+}
+.type1{
+    width: 900px;
+    height: 744px;
+}
+.p1,.p2,.p3,.p4{
+    font-weight: 300;
+    font-size: 24px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+}
+.bolded{
+    font-size: 36px;
+    font-weight:bold;
+    padding: 0;
+    margin-bottom: 5px;
+    font-weight: 400;
+}
+.up-space{
+     margin-top: 140px;
+}
+.sql-exp{
+    background-color: white;
+    font-weight: 500;
+    font-size: 24px;
+    border-radius: 20px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+#ex1{
+     width: 884px;
+    height: 29px; 
+    padding: 20px;
+}
+#ex2{
+    width: 113px;
+    height: 29px;
+    padding: 15px;
+
+}
+.purple{
+    color: #660273;
+}
+.black{
+    color: black;
+}
+.green{
+    color: #34C759;
+}
+.numbers{
+    color: #660273;
+}
+#end{
+    height: 50px;
+}
